@@ -1,0 +1,18 @@
+{
+  "name": "demo-video-skill",
+  "owner": { "name": "Jonathan Albertus Widjaja" },
+  "metadata": {
+    "description": "A skill for producing narrated demo videos of web apps."
+  },
+  "plugins": [
+    {
+      "name": "demo-video",
+      "source": "./",
+      "description": "Produce narrated demo and tutorial videos of a web app: storyboard, Playwright recording, per-sentence narration, audio verification, optional Remotion intro/outro.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": ["video", "demo", "tutorial", "playwright", "narration"],
+      "category": "productivity"
+    }
+  ]
+}

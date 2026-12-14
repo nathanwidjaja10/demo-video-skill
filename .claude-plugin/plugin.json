@@ -1,0 +1,11 @@
+{
+  "name": "demo-video",
+  "version": "0.1.0",
+  "description": "Produce narrated demo and tutorial videos of a web app: storyboard first, Playwright recording with a cinematic camera, per-sentence narration (macOS say, ElevenLabs, local OmniVoice), a Whisper check that the audio says the script, audio/picture sync, optional Remotion intro/outro.",
+  "author": { "name": "Jonathan Albertus Widjaja" },
+  "homepage": "https://github.com/nathanwidjaja10/demo-video-skill",
+  "repository": "https://github.com/nathanwidjaja10/demo-video-skill",
+  "license": "MIT",
+  "keywords": ["video", "demo", "tutorial", "playwright", "narration", "screen-recording", "storyboard"],
+  "skills": "./skills/"
+}

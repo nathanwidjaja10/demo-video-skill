@@ -1,0 +1,44 @@
+{
+  "baseUrl": "http://localhost:8080",
+  "viewport": { "width": 1920, "height": 1080 },
+  "locale": "en-US",
+  "timezone": "UTC",
+  "cine": false,
+  "sync": true,
+
+  "login": {
+    "type": "api",
+    "endpoint": "/api/auth/login",
+    "method": "POST",
+    "body": { "email": "$DEMO_USER", "password": "$DEMO_PASS" },
+    "onConflict": { "status": 409, "merge": { "force": true } }
+  },
+
+  "dismissOnSight": [
+    { "when": "text=Welcome", "click": "button:has-text('Skip')" },
+    { "when": "[aria-label='Cookie notice']", "click": "button:has-text('Reject')" }
+  ],
+  "hideSelectors": ["nextjs-portal", "#chat-widget"],
+  "preseedStorage": {
+    "local": { "onboarding_done": "true" },
+    "session": {}
+  },
+
+  "brand": {
+    "name": "Acme",
+    "accent": "#f59e0b",
+    "onAccent": "#1f2937",
+    "background": ["#4f46e5", "#2b2f9e", "#0e1424"]
+  },
+
+  "narration": {
+    "engine": "say",
+    "voice": "Samantha",
+    "rate": 178,
+    "language": "en",
+    "speed": 1.0,
+    "pronunciations": [
+      { "pattern": "\\bAPI\\b", "replace": "A P I" }
+    ]
+  }
+}

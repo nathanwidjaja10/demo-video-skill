@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taskboard</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --panel: #fff; --ink: #172033; --muted: #66708a; --line: #e3e8f2;
+    --brand: #4f46e5; --brand-ink: #fff; --accent: #f59e0b; --ok: #16a34a; --warn: #dc2626;
+    --shadow: 0 1px 2px rgba(23,32,51,.06), 0 8px 24px rgba(23,32,51,.06);
+    --radius: 14px;
+  }
+  body.dark {
+    --bg: #0e1424; --panel: #17203a; --ink: #eef1fb; --muted: #98a3c4; --line: #27335a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 28px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.01em; }
+  .logo i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--brand), #8b5cf6); display: grid; place-items: center; color: #fff; font-style: normal; }
+  .project { color: var(--muted); font-weight: 600; }
+  .progress { flex: 1; max-width: 340px; margin-left: 12px; }
+  .progress small { color: var(--muted); display: block; margin-bottom: 4px; }
+  .bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .bar b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), #8b5cf6); transition: width .5s ease; }
+  .spacer { flex: 1; }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 8px 14px; font-weight: 600; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  .btn:hover { filter: brightness(.97); }
+  main { padding: 22px 28px 60px; max-width: 1500px; margin: 0 auto; }
+  .tools { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .tools h1 { font-size: 22px; margin: 0 14px 0 0; letter-spacing: -.01em; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 6px 14px; font-weight: 600; color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start; }
+  .col { background: color-mix(in srgb, var(--panel) 55%, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-height: 260px; }
+  .col h2 { display: flex; align-items: center; justify-content: space-between; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 2px 4px 12px; }
+  .col h2 span { background: var(--line); border-radius: 99px; padding: 1px 9px; font-size: 12px; color: var(--ink); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow); animation: pop .35s ease; }
+  body.compact .card { padding: 7px 12px; }
+  body.compact .card .meta { display: none; }
+  @keyframes pop { from { transform: translateY(6px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card .top { display: flex; align-items: flex-start; gap: 10px; }
+  .card .title { flex: 1; font-weight: 650; }
+  .done .title { text-decoration: line-through; color: var(--muted); }
+  .meta { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+  .tag { border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 700; }
+  .tag.High { background: #fee2e2; color: #b91c1c; } .tag.Medium { background: #fef3c7; color: #92400e; } .tag.Low { background: #dcfce7; color: #166534; }
+  .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff; background: var(--brand); margin-left: auto; }
+  .move { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; width: 28px; height: 28px; line-height: 1; }
+  .empty { color: var(--muted); text-align: center; padding: 22px 0; font-size: 14px; }
+  /* Modal: the backdrop is a plain wrapper; only the inner box has role="dialog". */
+  .backdrop { position: fixed; inset: 0; background: rgba(10,14,30,.5); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .backdrop.open { display: flex; }
+  .modal { width: min(480px, 100%); background: var(--panel); border-radius: 18px; padding: 24px; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .modal h3 { margin: 0 0 4px; font-size: 20px; } .modal p { margin: 0 0 18px; color: var(--muted); }
+  label.f { display: block; font-weight: 650; font-size: 13px; margin: 14px 0 6px; }
+  .modal input[type=text], .modal input[type=date], .modal select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .modal input:focus, .modal select:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+  .err { color: var(--warn); font-size: 13px; margin-top: 6px; min-height: 18px; }
+  .seg { display: flex; gap: 8px; }
+  .seg label { flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 8px 0; cursor: pointer; font-weight: 600; background: var(--bg); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg input:checked + span { color: var(--brand); }
+  .seg label:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--panel)); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
+  .switch { width: 44px; height: 26px; border-radius: 99px; background: var(--line); border: 0; position: relative; flex: none; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch[aria-checked="true"] { background: var(--brand); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow); padding: 24px; transform: translateX(105%); transition: transform .3s ease; z-index: 40; }
+  .drawer.open { transform: none; }
+  .drawer h3 { margin: 0 0 8px; } .row small { color: var(--muted); display: block; }
+  .toast { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -80px); background: #111827; color: #fff; padding: 10px 18px; border-radius: 10px; font-weight: 600; transition: transform .35s ease; z-index: 90; }
+  .toast.show { transform: translate(-50%, 0); }
+  .tour { position: fixed; right: 28px; bottom: 28px; width: 300px; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 16px 18px; z-index: 60; box-shadow: 0 20px 60px rgba(0,0,0,.4); display: none; }
+  .tour.show { display: block; animation: pop .35s ease; }
+  .tour b { display: block; margin-bottom: 4px; } .tour p { margin: 0 0 12px; opacity: .8; font-size: 14px; }
+  .tour .btn { background: transparent; color: inherit; border-color: rgba(255,255,255,.35); }
+  @media (max-width: 820px) {
+    header { padding: 12px 16px; flex-wrap: wrap; } .progress { order: 5; max-width: none; flex-basis: 100%; margin: 0; }
+    main { padding: 16px; } .board { grid-template-columns: 1fr; } .drawer { width: 100%; } .tour { left: 16px; right: 16px; width: auto; bottom: 16px; }
+    .project { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>&#10003;</i> Taskboard</div>
+  <span class="project">Website relaunch</span>
+  <div class="progress"><small id="progressText">0 of 0 tasks done</small><div class="bar"><b id="progressBar"></b></div></div>
+  <div class="spacer"></div>
+  <button class="btn" id="openSettings" aria-label="Settings">Settings</button>
+  <button class="btn primary" id="newTask">New task</button>
+</header>
+
+<main>
+  <div class="tools">
+    <h1>Sprint board</h1>
+    <button class="chip" data-filter="all" aria-pressed="true">All</button>
+    <button class="chip" data-filter="mine" aria-pressed="false">Assigned to me</button>
+    <button class="chip" data-filter="high" aria-pressed="false">High priority</button>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+
+<div class="backdrop" id="backdrop">
+  <form class="modal" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" id="taskForm" novalidate>
+    <h3 id="dlgTitle">New task</h3>
+    <p>Add a task to the To do column.</p>
+    <label class="f" for="fTitle">Title</label>
+    <input type="text" id="fTitle" placeholder="What needs doing?" autocomplete="off">
+    <div class="err" id="fErr" role="alert"></div>
+    <label class="f" for="fWho">Assignee</label>
+    <select id="fWho"><option>Ava Chen</option><option>Ben Okafor</option><option>Chloe Martin</option></select>
+    <span class="f" style="display:block;font-weight:650;font-size:13px;margin:14px 0 6px">Priority</span>
+    <div class="seg" role="radiogroup" aria-label="Priority">
+      <label><input type="radio" name="prio" value="Low"><span>Low</span></label>
+      <label><input type="radio" name="prio" value="Medium" checked><span>Medium</span></label>
+      <label><input type="radio" name="prio" value="High"><span>High</span></label>
+    </div>
+    <label class="f" for="fDue">Due date</label>
+    <input type="date" id="fDue" value="2030-06-14">
+    <div class="row"><div>Notify the team<small>Send a message when the task is created</small></div>
+      <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Notify the team" id="fNotify"></button></div>
+    <div class="actions"><button type="button" class="btn" id="cancelTask">Cancel</button><button type="submit" class="btn primary" id="createTask">Create task</button></div>
+  </form>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Settings panel">
+  <h3>Settings</h3>
+  <div class="row"><div>Dark mode<small>Easier on the eyes at night</small></div><button class="switch" role="switch" aria-checked="false" aria-label="Dark mode" id="swDark"></button></div>
+  <div class="row"><div>Compact cards<small>Hide due dates and priority</small></div><button class="switch" role="switch" aria-checked="false" aria-label="Compact cards" id="swCompact"></button></div>
+  <div class="actions"><button class="btn" id="closeSettings">Close</button></div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="tour" id="tour">
+  <b>Welcome to Taskboard</b>
+  <p>Take a quick tour of the board? It takes ten seconds.</p>
+  <button class="btn" id="skipTour">Skip tour</button>
+</div>
+
+<script>
+  const $ = (s, r = document) => r.querySelector(s);
+  const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+  const COLS = [['todo', 'To do'], ['doing', 'In progress'], ['done', 'Done']];
+  const NEXT = { todo: 'doing', doing: 'done' };
+  const initial = [
+    { id: 1, col: 'todo', title: 'Write launch announcement', who: 'Ava Chen', prio: 'Medium', due: '2030-06-10' },
+    { id: 2, col: 'todo', title: 'Review pricing page copy', who: 'Ben Okafor', prio: 'High', due: '2030-06-11' },
+    { id: 3, col: 'doing', title: 'Fix mobile navigation menu', who: 'Chloe Martin', prio: 'High', due: '2030-06-09' },
+    { id: 4, col: 'doing', title: 'Update the team photos', who: 'Ava Chen', prio: 'Low', due: '2030-06-12' },
+    { id: 5, col: 'done', title: 'Set up analytics', who: 'Ben Okafor', prio: 'Medium', due: '2030-06-02' },
+  ];
+  let tasks = store.get('tb_tasks', initial);
+  let filter = 'all';
+  const ME = 'Ava Chen';
+
+  const initials = (n) => n.split(' ').map((p) => p[0]).join('');
+  const visible = (t) => filter === 'all' || (filter === 'mine' && t.who === ME) || (filter === 'high' && t.prio === 'High');
+
+  function render() {
+    $('#board').innerHTML = COLS.map(([key, name]) => {
+      const list = tasks.filter((t) => t.col === key && visible(t));
+      const cards = list.map((t) => `
+        <article class="card ${t.col === 'done' ? 'done' : ''}" data-id="${t.id}">
+          <div class="top"><div class="title">${t.title.replace(/[<&]/g, (c) => ({ '<': '&lt;', '&': '&amp;' }[c]))}</div>
+            ${NEXT[t.col] ? `<button class="move" aria-label="Move &quot;${t.title.replace(/"/g, '')}&quot; to ${COLS.find((c) => c[0] === NEXT[t.col])[1]}">&rarr;</button>` : ''}</div>
+          <div class="meta"><span class="tag ${t.prio}">${t.prio}</span><span>Due ${t.due}</span><span class="av" title="${t.who}">${initials(t.who)}</span></div>
+        </article>`).join('');
+      return `<section class="col" data-col="${key}"><h2>${name}<span>${list.length}</span></h2>${cards || '<div class="empty">Nothing here</div>'}</section>`;
+    }).join('');
+    const done = tasks.filter((t) => t.col === 'done').length;
+    $('#progressText').textContent = `${done} of ${tasks.length} tasks done`;
+    $('#progressBar').style.width = (tasks.length ? (done / tasks.length) * 100 : 0) + '%';
+    store.set('tb_tasks', tasks);
+  }
+
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+  $('#board').addEventListener('click', (e) => {
+    const b = e.target.closest('.move'); if (!b) return;
+    const t = tasks.find((x) => x.id === +b.closest('.card').dataset.id);
+    t.col = NEXT[t.col]; render(); if (t.col === 'done') toast('Nice, task completed');
+  });
+  document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+    filter = c.dataset.filter; document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c))); render();
+  }));
+
+  const open = (on) => { $('#backdrop').classList.toggle('open', on); if (on) { $('#fTitle').value = ''; $('#fErr').textContent = ''; setTimeout(() => $('#fTitle').focus(), 50); } };
+  $('#newTask').addEventListener('click', () => open(true));
+  $('#cancelTask').addEventListener('click', () => open(false));
+  $('#backdrop').addEventListener('mousedown', (e) => { if (e.target.id === 'backdrop') open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); $('#drawer').classList.remove('open'); } });
+  $('#fNotify').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-checked', String(e.currentTarget.getAttribute('aria-checked') !== 'true')));
+  $('#taskForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = $('#fTitle').value.trim();
+    if (!title) { $('#fErr').textContent = 'Give the task a title'; return; }
+    tasks.push({ id: Date.now(), col: 'todo', title, who: $('#fWho').value, prio: $('input[name=prio]:checked').value, due: $('#fDue').value });
+    open(false); render(); toast($('#fNotify').getAttribute('aria-checked') === 'true' ? 'Task created, team notified' : 'Task created');
+  });
+
+  const applyPrefs = () => {
+    document.body.classList.toggle('dark', store.get('tb_dark', false));
+    document.body.classList.toggle('compact', store.get('tb_compact', false));
+    $('#swDark').setAttribute('aria-checked', String(store.get('tb_dark', false)));
+    $('#swCompact').setAttribute('aria-checked', String(store.get('tb_compact', false)));
+  };
+  $('#swDark').addEventListener('click', () => { store.set('tb_dark', !store.get('tb_dark', false)); applyPrefs(); });
+  $('#swCompact').addEventListener('click', () => { store.set('tb_compact', !store.get('tb_compact', false)); applyPrefs(); });
+  $('#openSettings').addEventListener('click', () => $('#drawer').classList.add('open'));
+  $('#closeSettings').addEventListener('click', () => $('#drawer').classList.remove('open'));
+
+  // A "welcome" popover appears a moment after load, the way many real apps open a tour. The demo config closes it with dismissOnSight.
+  if (!store.get('tb_tour_seen', false)) setTimeout(() => $('#tour').classList.add('show'), 900);
+  $('#skipTour').addEventListener('click', () => { store.set('tb_tour_seen', true); $('#tour').classList.remove('show'); });
+
+  applyPrefs(); render();
+</script>
+</body>
+</html>

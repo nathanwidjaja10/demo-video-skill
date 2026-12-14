@@ -1,0 +1,12 @@
+{
+  "name": "demo-video-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Recording harness for the demo-video skill (Playwright with the system Chrome, narration cache, retiming).",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

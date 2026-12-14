@@ -1,0 +1,18 @@
+{
+  "baseUrl": "http://localhost:8071",
+  "viewport": { "width": 1920, "height": 1080 },
+  "locale": "en-US",
+  "login": { "type": "none" },
+  "dismissOnSight": [
+    { "when": "text=Welcome to Taskboard", "click": "button:has-text('Skip tour')" }
+  ],
+  "hideSelectors": [],
+  "preseedStorage": { "local": { "tb_density": "comfortable" } },
+  "brand": {
+    "name": "Taskboard",
+    "accent": "#f59e0b",
+    "onAccent": "#1f2937",
+    "background": ["#4f46e5", "#2b2f9e", "#0e1424"]
+  },
+  "narration": { "engine": "say", "rate": 175 }
+}

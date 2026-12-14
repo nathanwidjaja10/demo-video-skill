@@ -1,0 +1,12 @@
+node_modules/
+demo-out/
+*.webm
+*.wall.mp4
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+demo.config.json
+!demo-app/demo.config.json
+!skills/demo-video/templates/demo.config.example.json

@@ -1,0 +1,21 @@
+{
+  "kicker": "PRODUCT TUTORIAL",
+  "title": "Getting started with Taskboard",
+  "subtitle": "Add tasks, move them along, and track progress",
+  "chapters": [
+    { "label": "The board", "at": 0.2 },
+    { "label": "New task", "at": 8.5 },
+    { "label": "Settings", "at": 21 }
+  ],
+  "outroTitle": "That is it",
+  "outroPoints": ["Create tasks from New task", "Move cards with the arrow", "Switch to dark mode in Settings"],
+  "footer": "Taskboard",
+  "introSec": 3,
+  "outroSec": 4,
+  "brand": {
+    "name": "Taskboard",
+    "accent": "#f59e0b",
+    "background": ["#4f46e5", "#2b2f9e", "#0e1424"],
+    "logoFile": ""
+  }
+}
